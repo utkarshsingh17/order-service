@@ -4,3 +4,23 @@ server:
 spring:
   application:
     name: order-service
+
+# /actuator/logfile only exists when the service writes to a file. A container logging
+# only to stdout has nothing for the endpoint to serve, which is the main limit of this route.
+logging:
+  file:
+    name: /tmp/order-service.log
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # The line that matters. Boot exposes only /health over HTTP by default, and without
+        # `metrics` here every check pop runs would 404 — which looks identical to "healthy".
+        include: health,info,metrics,prometheus,logfile,loggers
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: order-service
